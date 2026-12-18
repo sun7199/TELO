@@ -1,4 +1,4 @@
-"""Audit original -> VGSC -> IOCR frame corrections on the audio/no-vision set."""
+
 
 import argparse
 import csv
