@@ -1,4 +1,3 @@
-"""Generate appendix evidence from <video_id>/captions.json using a local VLM."""
 
 import argparse
 import json
