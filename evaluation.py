@@ -19,7 +19,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 def load_pairs(gt_dir, score_dir, expected_length=97):
-    """Align each video by relative path and retain video-level aggregates."""
     gt_files = {path.relative_to(gt_dir): path for path in gt_dir.rglob("*.txt")}
     score_files = {
         path.relative_to(score_dir): path for path in score_dir.rglob("*.txt")
@@ -68,7 +67,6 @@ def validate_arrays(y_true, y_score):
 
 
 def calculate_frame_metrics(y_true, y_score):
-    """Pool all positions; calculate AP and ROC-AUC using raw scores."""
     y_true, y_score = validate_arrays(y_true, y_score)
     if np.unique(y_true).size != 2:
         raise ValueError("Frame-level AUC requires both GT classes, 0 and 1")
@@ -79,7 +77,6 @@ def calculate_frame_metrics(y_true, y_score):
 
 
 def calculate_video_metrics(video_true, video_score, threshold=0.5):
-    """Give each video equal weight; H denotes GT class 1 (hate)."""
     video_true, video_score = validate_arrays(video_true, video_score)
     if not np.isfinite(threshold) or not 0 <= threshold <= 1:
         raise ValueError("Threshold must be finite and within [0, 1]")

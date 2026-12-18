@@ -38,8 +38,7 @@ class FrozenCLIPEncoder:
         }
 
     def encode_texts(self, texts):
-      
-        capacity = self.max_tokens - 2  # BOS and EOS occupy two positions.
+        capacity = self.max_tokens - 2
         chunks, owners, counts, audits = [], [], [], []
         for owner, text in enumerate(texts):
             if not isinstance(text, str) or not text.strip():
@@ -78,7 +77,6 @@ class FrozenCLIPEncoder:
         return (pooled / lengths[:, None]).astype(np.float32), audits
 
     def encode_images(self, paths):
-       
         from PIL import Image
 
         if not paths:
@@ -96,7 +94,6 @@ class FrozenCLIPEncoder:
         return np.concatenate(batches)
 
     def encode_video(self, path, expected_frames):
-        
         import cv2
         from PIL import Image
 

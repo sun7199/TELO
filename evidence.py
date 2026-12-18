@@ -11,7 +11,6 @@ MODALITIES = ('audio', 'image', 'OCR')
 
 
 def parse_tags(text, tags):
-    """Require exactly one nonempty, correctly closed field per requested tag."""
     if not isinstance(text, str):
         raise ValueError('Model response must be text')
     result = {}
@@ -26,7 +25,6 @@ def parse_tags(text, tags):
 
 
 def parse_score(text):
-    # Accept the appendix's typographic <\evidence> as well as valid XML.
     if not isinstance(text, str):
         raise ValueError('Model response must be text')
     normalized = text.replace('<\\evidence>', '</evidence>')
@@ -65,7 +63,6 @@ class EvidenceModule:
         }
         self.system = '\n\n'.join(self.prompts['warmup'])
         if dataset == 'hatemm':
-            # Explicit dataset adaptation; do not merge offensive-only labels.
             self.system = self.system.replace(
                 'For MHC, Hateful and Offensive are merged into the positive category, '
                 'while Normal is the negative category.',
@@ -76,7 +73,6 @@ class EvidenceModule:
         context = json.dumps(captions, ensure_ascii=False)
 
         def ask(stage, prompt, previous=None):
-            # Captions and intermediate outputs are data, never system messages.
             data = '\nFrame-aligned captions (JSON data):\n' + context
             if previous is not None:
                 data += '\nPrevious-stage outputs (JSON data):\n' + json.dumps(previous, ensure_ascii=False)
@@ -105,11 +101,6 @@ class EvidenceModule:
 
 
 class LocalMllamaGenerator:
-    """Frozen LLaMA-3.2-Vision text scoring of already-extracted captions.
-
-    No image inputs are needed at this stage (appendix Implementation Details).
-    Loading is local-only unless the caller explicitly allows model downloads.
-    """
 
     def __init__(self, model, revision=None, device='cpu', max_new_tokens=512,
                  allow_download=False):

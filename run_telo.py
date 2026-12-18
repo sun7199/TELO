@@ -1,5 +1,4 @@
 
-
 import argparse
 from dataclasses import asdict
 import math
@@ -48,7 +47,6 @@ def main():
             upstream = json.loads(source_manifest.read_text())
             if upstream.get('status') != 'completed' or upstream.get('feature_status', 'completed') != 'completed':
                 raise ValueError('Upstream feature/evidence run is incomplete')
-        # Check cache schemas before creating output. Never load pickled objects.
         for path in paths:
             with np.load(path, allow_pickle=False) as cache:
                 required = {"image_features", "text_features", "original_scores"}

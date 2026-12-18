@@ -11,5 +11,4 @@ def expand_seconds_to_frames(scores, duration_seconds):
     if (values.ndim != 1 or len(values) != math.ceil(duration_seconds)
             or not np.isfinite(values).all() or ((values < 0) | (values > 1)).any()):
         raise ValueError('Require ceil(duration_seconds) finite one-Hz scores in [0,1]')
-    # Frame n has timestamp n/30; trim the final partial second to ceil(30 D).
     return np.repeat(values, 30)[:math.ceil(30 * duration_seconds)]

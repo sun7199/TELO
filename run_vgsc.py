@@ -32,7 +32,6 @@ def save_json(path, value):
 
 
 def load_jobs(score_dir, video_dir=None):
-    """Load only observed scores/explanations; GT is deliberately not an input."""
     manifest_path = score_dir / 'summary.json'
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
@@ -89,7 +88,6 @@ def load_jobs(score_dir, video_dir=None):
 
 
 def evaluate_outputs(jobs, output_dir, gt_dir):
-    """Post-hoc AP/AUC only. Called after all VGSC outputs have been produced."""
     from evaluation import calculate_frame_metrics
 
     by_id = {}

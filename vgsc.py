@@ -1,5 +1,4 @@
 
-
 from dataclasses import dataclass
 import math
 
@@ -25,7 +24,6 @@ class VGSCConfig:
 
 
 def normalize_features(values):
-    """L2 normalization for cosine relevance, with invalid embeddings rejected."""
     values = np.asarray(values, dtype=np.float64)
     if values.ndim != 2 or 0 in values.shape or not np.isfinite(values).all():
         raise ValueError("Embeddings must be a finite nonempty 2-D matrix")
@@ -37,7 +35,6 @@ def normalize_features(values):
 
 def calibrate_scores(image_features, text_features, original_scores,
                      config=None, frame_to_explanation=None):
-
     config = config or VGSCConfig()
     visual = normalize_features(image_features)
     textual = normalize_features(text_features)
@@ -56,9 +53,6 @@ def calibrate_scores(image_features, text_features, original_scores,
         if (mapping.shape != (n,) or mapping.dtype.kind not in "iu"
                 or (mapping < 0).any() or (mapping >= len(textual)).any()):
             raise ValueError("Invalid frame-to-explanation mapping")
-    # Identical vectors must produce identical relevance, even when GEMM uses
-    # different kernels for trailing columns. Deduplicate feature columns only;
-    # every original frame remains a separate eligible graph node.
     unique_textual, explanation_to_unique = np.unique(textual, axis=0, return_inverse=True)
     frame_to_unique = explanation_to_unique[mapping]
     effective_k = min(config.k, n - 1)
@@ -68,23 +62,17 @@ def calibrate_scores(image_features, text_features, original_scores,
     propagated = scores.copy()
     for start in range(0, n, config.query_batch_size):
         if not effective_k:
-            break  # No other frame exists; preserve its original score.
+            break
         stop = min(n, start + config.query_batch_size)
-        # Eq. (3). Indexing expands identical window embeddings algebraically;
-        # this is equivalent to materializing T separate explanation embeddings.
         similarities = np.clip(visual[start:stop] @ unique_textual.T, -1.0, 1.0)[:, frame_to_unique]
         similarities[np.arange(stop - start), np.arange(start, stop)] = -np.inf
-        # Eq. (4), deterministic tie handling; self can never enter Top-K.
         selected = np.argsort(-similarities, axis=1, kind="stable")[:, :effective_k]
         r = np.take_along_axis(similarities, selected, axis=1)
-        # Eq. (5) uses tau=1. Other values are an optional legacy extension.
         with np.errstate(over="ignore", under="ignore"):
             exponentials = np.exp((r - r.max(axis=1, keepdims=True)) * config.tau)
         w = exponentials / exponentials.sum(axis=1, keepdims=True)
-        # Eq. (6): always read original neighbor scores, never updated outputs.
         propagated[start:stop] = (w * scores[selected]).sum(axis=1)
         neighbors[start:stop], relevance[start:stop], weights[start:stop] = selected, r, w
-    # Eq. (7). Clipping only protects against last-bit floating-point roundoff.
     calibrated = np.clip(config.alpha * scores + (1 - config.alpha) * propagated, 0.0, 1.0)
     return calibrated, {
         "neighbor_indices": neighbors,

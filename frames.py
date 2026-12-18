@@ -61,7 +61,6 @@ def transitions(gt, before, after):
 
 
 def verify_iocr(input_scores, output_scores, audit, config):
-    """Independently reconstruct interval enhancement from direct slice means."""
     expected = input_scores.copy()
     last_right = -1
     for row in audit['merged_intervals']:

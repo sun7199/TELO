@@ -38,7 +38,6 @@ class IOCRConfig:
 
 
 def connected_components(mask):
-    """Return maximal true runs as zero-based [start, end) intervals."""
     padded = np.concatenate(([False], np.asarray(mask, dtype=bool), [False]))
     changes = np.diff(padded.astype(np.int8))
     return list(zip(np.flatnonzero(changes == 1).tolist(),
@@ -56,7 +55,6 @@ def merge_intervals(intervals):
 
 
 class OriginalSignal:
-    """All interval statistics use this unchanged signal, never enhanced scores."""
 
     def __init__(self, scores, config):
         self.values = np.asarray(scores, dtype=float).copy()
@@ -78,7 +76,6 @@ class OriginalSignal:
         outer_count = left - outer_left + outer_right - right
         outer_sum = ((self.prefix[left] - self.prefix[outer_left])
                      + (self.prefix[outer_right] - self.prefix[right]))
-        # CameraReady Eq. (12): no context means no contrast enhancement.
         outer = outer_sum / outer_count if outer_count else inner
         return float(inner), float(outer)
 
@@ -92,7 +89,6 @@ class OriginalSignal:
         steps = []
         while True:
             candidates = []
-            # Left is considered first. max() keeps the first on exact ties.
             for side, position, candidate in (
                 ("left", left - 1, (left - 1, right)),
                 ("right", right, (left, right + 1)),
@@ -121,7 +117,6 @@ class OriginalSignal:
 
 
 def refine_scores(scores, config=None):
-    """Return continuous IOCR scores plus an audit of seeds and expansions."""
     config = config or IOCRConfig()
     signal = OriginalSignal(scores, config)
     seeds = connected_components(signal.values >= config.seed_threshold)
@@ -135,7 +130,7 @@ def refine_scores(scores, config=None):
     for interval in merged:
         left, right = interval
         inner, outer = signal.means(interval)
-        gain = max(0.0, inner - outer)  # Eq. (15) has no lambda factor.
+        gain = max(0.0, inner - outer)
         output[left:right] = np.clip(signal.values[left:right] + config.gamma * gain, 0, 1)
         intervals.append({
             "interval": interval, "mu_in": inner, "mu_out": outer,
@@ -208,7 +203,6 @@ def main():
         if args.report_dir.exists() and any(args.report_dir.iterdir()):
             raise ValueError("Report directory is not empty; choose a new --report-dir")
 
-        # Process every input successfully before writing any output.
         processed = []
         audits = []
         for path in paths:

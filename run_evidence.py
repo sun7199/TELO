@@ -53,7 +53,6 @@ def load_caption_jobs(caption_dir, timeline, durations=None, sampled_image_dir=N
 
 
 def write_evidence(jobs, module, output_dir, timeline, backend_metadata):
-    """Checkpoint complete videos; never invent a score after a parse failure."""
     if output_dir.exists() and any(output_dir.iterdir()):
         raise ValueError('Output directory must be new or empty')
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -80,7 +79,6 @@ def write_evidence(jobs, module, output_dir, timeline, backend_metadata):
         manifest['videos'].append({'video_id': vid, 'num_positions': len(scores),
                                    'duration_seconds': job['duration_seconds']})
         save_json(output_dir / 'summary.json', manifest)
-    # Optional feature encoding is tracked separately by main().
     manifest['status'] = 'completed'
     save_json(output_dir / 'summary.json', manifest)
     return manifest
@@ -138,7 +136,6 @@ def main():
             from vgsc_encoder import FrozenCLIPEncoder
             manifest['feature_status'] = 'running'
             save_json(target / 'summary.json', manifest)
-            # Release the scoring model before loading the image/text encoder.
             del module, generate
             encoder = FrozenCLIPEncoder(args.clip_model, device=args.device,
                                         allow_download=args.allow_download)
