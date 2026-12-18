@@ -1,4 +1,3 @@
-"""Frozen, independently pretrained CLIP image/text encoder for VGSC."""
 
 import os
 
@@ -39,12 +38,7 @@ class FrozenCLIPEncoder:
         }
 
     def encode_texts(self, texts):
-        """Preserve long explanations by encoding all nonoverlapping BPE chunks.
-
-        Chunk pooling is an explicit implementation choice for CLIP's limited
-        context, not an extra propagation or confidence weighting mechanism.
-        Single-chunk explanations use the ordinary projected CLIP embedding.
-        """
+      
         capacity = self.max_tokens - 2  # BOS and EOS occupy two positions.
         chunks, owners, counts, audits = [], [], [], []
         for owner, text in enumerate(texts):
@@ -84,7 +78,7 @@ class FrozenCLIPEncoder:
         return (pooled / lengths[:, None]).astype(np.float32), audits
 
     def encode_images(self, paths):
-        """Encode supplied sampled original frames in their temporal order."""
+       
         from PIL import Image
 
         if not paths:
@@ -102,7 +96,7 @@ class FrozenCLIPEncoder:
         return np.concatenate(batches)
 
     def encode_video(self, path, expected_frames):
-        """Decode every original frame in order; do not resample by FPS."""
+        
         import cv2
         from PIL import Image
 

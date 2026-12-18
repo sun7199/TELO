@@ -1,4 +1,3 @@
-"""Run frozen-CLIP VGSC on original videos plus existing score/explanation JSONs."""
 
 import argparse
 import csv

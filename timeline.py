@@ -1,4 +1,3 @@
-"""Appendix evaluation alignment: one score/second -> uniform 30-fps grid."""
 
 import math
 

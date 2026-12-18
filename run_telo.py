@@ -1,4 +1,4 @@
-"""Run VGSC -> IOCR -> video prediction from run_vgsc.py feature caches."""
+
 
 import argparse
 from dataclasses import asdict

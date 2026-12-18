@@ -1,8 +1,4 @@
-"""Visual-Grounded Semantic Calibration, CameraReady equations (3)--(7).
 
-This module consumes frozen image/text embeddings. It has no access to GT and
-performs exactly one simultaneous propagation step using original scores.
-"""
 
 from dataclasses import dataclass
 import math
@@ -41,15 +37,7 @@ def normalize_features(values):
 
 def calibrate_scores(image_features, text_features, original_scores,
                      config=None, frame_to_explanation=None):
-    """Return calibrated scores and the auditable directed Top-K graph.
 
-    image_features: [T,D], one original image embedding for every frame.
-    text_features: [M,D], either one embedding per frame or one per input window.
-    frame_to_explanation: [T] maps frame j to its explanation embedding. Repeated
-      explanations are stored once, but all T frames remain separate graph nodes.
-    The caller must invoke this independently for each video. Only j=i is
-    excluded. Exact similarity ties are broken by ascending frame index.
-    """
     config = config or VGSCConfig()
     visual = normalize_features(image_features)
     textual = normalize_features(text_features)
