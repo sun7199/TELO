@@ -1,4 +1,3 @@
-"""Refine score intervals using IOCR; GT is used only by optional evaluation."""
 
 import argparse
 import csv
