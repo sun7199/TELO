@@ -1,8 +1,4 @@
-"""Appendix Figure 1: modality branches -> joint explanation -> one score.
 
-The injected generate(messages) callable returns text. No GT or network client
-is needed by this module. Each frame starts a fresh conversation.
-"""
 
 import hashlib
 import json
