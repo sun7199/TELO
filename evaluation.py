@@ -1,8 +1,4 @@
-"""Report frame-level AP/AUC and video-level binary classification metrics.
 
-Each input position is one evaluation sample. The current data has one sample
-per second. Video GT is max(GT); video prediction is max(score) >= threshold.
-"""
 
 import argparse
 import csv
